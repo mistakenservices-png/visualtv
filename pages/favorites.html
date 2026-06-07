@@ -1,0 +1,38 @@
+<div class="carousel-section">
+    <h2 class="section-title">My Favorites</h2>
+    <div id="favoritesContainer" class="content-grid"></div>
+</div>
+
+<script>
+async function initFavoritesPage() {
+    const container = document.getElementById('favoritesContainer');
+    try {
+        const favorites = FavoritesService.getFavorites();
+        container.innerHTML = '';
+        if (favorites.length === 0) {
+            UIUtils.showEmptyState(container, 'No favorites yet. Add some content!');
+            return;
+        }
+        favorites.forEach(item => {
+            const itemType = item.media_type || 'movie';
+            const card = UIUtils.createContentCard(item, itemType);
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-favorite-btn';
+            removeBtn.textContent = '✕';
+            removeBtn.onclick = (e) => {
+                e.stopPropagation();
+                FavoritesService.removeFromFavorites(item.id);
+                card.remove();
+                if (container.children.length === 0) {
+                    UIUtils.showEmptyState(container, 'No favorites yet.');
+                }
+            };
+            card.appendChild(removeBtn);
+            container.appendChild(card);
+        });
+    } catch (error) {
+        console.error('Error loading favorites:', error);
+        UIUtils.showError(container, 'Failed to load favorites.');
+    }
+}
+</script>

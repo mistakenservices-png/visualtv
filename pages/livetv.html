@@ -1,0 +1,25 @@
+<div class="carousel-section">
+    <h2 class="section-title">Live Channels</h2>
+    <div id="liveTVContainer" class="content-grid"></div>
+</div>
+
+<script>
+async function initLivetvPage() {
+    const container = document.getElementById('liveTVContainer');
+    try {
+        UIUtils.renderPlaceholders(container, 12);
+        const channels = await APIService.getLiveChannels();
+        container.innerHTML = '';
+        if (channels.length === 0) {
+            UIUtils.showEmptyState(container, 'No live channels available');
+            return;
+        }
+        channels.forEach(channel => {
+            container.appendChild(UIUtils.createContentCard(channel, 'channel'));
+        });
+    } catch (error) {
+        console.error('Error loading live channels:', error);
+        UIUtils.showError(container, 'Failed to load live channels. Please try again.');
+    }
+}
+</script>

@@ -1,0 +1,25 @@
+<div class="carousel-section">
+    <h2 class="section-title">All Movies</h2>
+    <div id="moviesContainer" class="content-grid"></div>
+</div>
+
+<script>
+async function initMoviesPage() {
+    const container = document.getElementById('moviesContainer');
+    try {
+        UIUtils.renderPlaceholders(container, 12);
+        const movies = await APIService.getTopRatedMovies();
+        container.innerHTML = '';
+        if (movies.length === 0) {
+            UIUtils.showEmptyState(container, 'No movies available');
+            return;
+        }
+        movies.forEach(movie => {
+            container.appendChild(UIUtils.createContentCard(movie, 'movie'));
+        });
+    } catch (error) {
+        console.error('Error loading movies:', error);
+        UIUtils.showError(container, 'Failed to load movies. Please try again.');
+    }
+}
+</script>

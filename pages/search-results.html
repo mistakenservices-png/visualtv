@@ -1,0 +1,35 @@
+<div class="carousel-section">
+    <h2 class="section-title">Search Results</h2>
+    <div id="searchFilters" class="search-filters"></div>
+    <div id="searchContainer" class="content-grid"></div>
+</div>
+
+<script>
+async function initSearchResultsPage() {
+    const container = document.getElementById('searchContainer');
+    const urlParams = new URLSearchParams(window.location.search);
+    const query = urlParams.get('q');
+    const type = urlParams.get('type') || 'all';
+
+    try {
+        if (!query) {
+            UIUtils.showEmptyState(container, 'Enter a search query');
+            return;
+        }
+        UIUtils.renderPlaceholders(container, 12);
+        const results = await SearchService.search(query, type);
+        container.innerHTML = '';
+        if (results.length === 0) {
+            UIUtils.showEmptyState(container, `No results found for "${query}"`);
+            return;
+        }
+        results.forEach(item => {
+            const itemType = item.media_type || 'movie';
+            container.appendChild(UIUtils.createContentCard(item, itemType));
+        });
+    } catch (error) {
+        console.error('Error searching:', error);
+        UIUtils.showError(container, 'Search failed. Please try again.');
+    }
+}
+</script>

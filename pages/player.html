@@ -1,0 +1,21 @@
+<div class="player-container"><div id="videoPlayerContainer" class="video-player-wrapper"></div></div><div class="player-info"><h1 id="playerTitle">Video Player</h1><p id="playerDescription">Enjoy your content</p></div>
+
+<script>
+async function initPlayerPage() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const contentId = urlParams.get('contentId');
+    const container = document.getElementById('videoPlayerContainer');
+
+    try {
+        if (!contentId) {
+            UIUtils.showEmptyState(container, 'No content to play');
+            return;
+        }
+        const videoSource = `https://example.com/video/${contentId}.mp4`;
+        VideoPlayer.createPlayer(container, videoSource);
+    } catch (error) {
+        console.error('Error loading player:', error);
+        UIUtils.showError(container, 'Failed to load player.');
+    }
+}
+</script>

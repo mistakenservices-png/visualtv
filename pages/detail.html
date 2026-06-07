@@ -1,0 +1,52 @@
+<div class="carousel-section">
+    <h2 class="section-title">Content Details</h2>
+    <div id="detailContainer" class="detail-content"></div>
+</div>
+
+<script>
+async function initDetailPage() {
+    const container = document.getElementById('detailContainer');
+    const urlParams = new URLSearchParams(window.location.search);
+    const contentId = urlParams.get('id');
+    const contentType = urlParams.get('type') || 'movie';
+
+    try {
+        if (!contentId) {
+            UIUtils.showEmptyState(container, 'No content selected');
+            return;
+        }
+        UIUtils.renderPlaceholders(container, 1);
+        let content = null;
+        if (contentType === 'movie' || contentType === 'tv') {
+            const url = `${CONFIG.TMDB_BASE_URL}/${contentType}/${contentId}?api_key=${CONFIG.TMDB_API_KEY}`;
+            const response = await fetch(url);
+            content = await response.json();
+        } else if (contentType === 'anime') {
+            const url = `${CONFIG.JIKAN_API_URL}/anime/${contentId}`;
+            const response = await fetch(url);
+            const data = await response.json();
+            content = data.data;
+        }
+        if (!content) {
+            UIUtils.showEmptyState(container, 'Content not found');
+            return;
+        }
+        renderDetailPage(container, content, contentType);
+    } catch (error) {
+        console.error('Error loading detail:', error);
+        UIUtils.showError(container, 'Failed to load content details.');
+    }
+}
+
+function renderDetailPage(container, content, type) {
+    const html = `<div class="detail-header"><div class="detail-backdrop" style="background-image: url('${getBackdropUrl(content, type)}')"></div><div class="detail-content-wrapper"><div class="detail-poster"><img src="${getPosterUrl(content, type)}" alt="${getTitle(content)}"></div><div class="detail-info"><h1>${getTitle(content)}</h1><div class="detail-meta"><span class="year">${getYear(content)}</span><span class="rating">⭐ ${getRating(content)}/10</span></div><p class="detail-description">${getDescription(content)}</p><div class="detail-buttons"><button class="btn btn-primary">▶ Watch Now</button><button class="btn btn-secondary">❤ Add to Favorites</button><button class="btn btn-secondary">📤 Share</button></div></div></div></div><div class="detail-reviews"><h2>Community Reviews</h2><div id="reviewsContainer" class="reviews-list"></div></div>`;
+    container.innerHTML = html;
+}
+
+function getTitle(content) { return content.title || content.name || 'Unknown'; }
+function getYear(content) { const date = content.release_date || content.first_air_date || content.aired?.from; return date ? date.split('-')[0] : 'N/A'; }
+function getRating(content) { return content.vote_average ? content.vote_average.toFixed(1) : (content.score || 'N/A'); }
+function getDescription(content) { return content.overview || 'No description available'; }
+function getPosterUrl(content, type) { if (type === 'anime') return content.images?.jpg?.image_url || 'https://via.placeholder.com/300x450?text=No+Image'; return content.poster_path ? `${CONFIG.TMDB_IMAGE_BASE_URL}/w300${content.poster_path}` : 'https://via.placeholder.com/300x450?text=No+Image'; }
+function getBackdropUrl(content, type) { if (type === 'anime') return content.images?.jpg?.large_image_url || 'https://via.placeholder.com/1280x720?text=No+Image'; return content.backdrop_path ? `${CONFIG.TMDB_IMAGE_BASE_URL}/original${content.backdrop_path}` : 'https://via.placeholder.com/1280x720?text=No+Image'; }
+</script>

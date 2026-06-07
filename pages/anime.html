@@ -1,0 +1,25 @@
+<div class="carousel-section">
+    <h2 class="section-title">Anime Collection</h2>
+    <div id="animeContainer" class="content-grid"></div>
+</div>
+
+<script>
+async function initAnimePage() {
+    const container = document.getElementById('animeContainer');
+    try {
+        UIUtils.renderPlaceholders(container, 12);
+        const anime = await APIService.getTopAnime();
+        container.innerHTML = '';
+        if (anime.length === 0) {
+            UIUtils.showEmptyState(container, 'No anime available');
+            return;
+        }
+        anime.forEach(item => {
+            container.appendChild(UIUtils.createContentCard(item, 'anime'));
+        });
+    } catch (error) {
+        console.error('Error loading anime:', error);
+        UIUtils.showError(container, 'Failed to load anime. Please try again.');
+    }
+}
+</script>

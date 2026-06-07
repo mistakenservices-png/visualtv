@@ -1,0 +1,134 @@
+<div class="hero-banner" id="heroBanner">
+    <div class="hero-content">
+        <h1 class="hero-title" id="heroTitle">Welcome to VisualTV</h1>
+        <p class="hero-description" id="heroDescription">
+            Discover trending movies, latest anime, and live broadcasts all in one place.
+        </p>
+        <div class="hero-buttons">
+            <button class="btn btn-primary">▶ Play Now</button>
+            <button class="btn btn-secondary">ℹ More Info</button>
+        </div>
+    </div>
+</div>
+
+<div class="carousel-section">
+    <h2 class="section-title">Trending Now</h2>
+    <div class="carousel-wrapper">
+        <div class="carousel-track" id="trendingCarousel">
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+        </div>
+        <div class="carousel-controls">
+            <button class="carousel-btn carousel-btn-prev">‹</button>
+            <button class="carousel-btn carousel-btn-next">›</button>
+        </div>
+    </div>
+</div>
+
+<div class="carousel-section">
+    <h2 class="section-title">Popular This Week</h2>
+    <div class="carousel-wrapper">
+        <div class="carousel-track" id="popularCarousel">
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+        </div>
+        <div class="carousel-controls">
+            <button class="carousel-btn carousel-btn-prev">‹</button>
+            <button class="carousel-btn carousel-btn-next">›</button>
+        </div>
+    </div>
+</div>
+
+<div class="carousel-section">
+    <h2 class="section-title">Top Anime</h2>
+    <div class="carousel-wrapper">
+        <div class="carousel-track" id="animeCarousel">
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+            <div class="placeholder-card"></div>
+        </div>
+        <div class="carousel-controls">
+            <button class="carousel-btn carousel-btn-prev">‹</button>
+            <button class="carousel-btn carousel-btn-next">›</button>
+        </div>
+    </div>
+</div>
+
+<script>
+async function initHomePage() {
+    try {
+        const trendingMovies = await APIService.getTrendingMovies();
+        if (trendingMovies.length > 0) {
+            updateHeroBanner(trendingMovies[0]);
+            renderCarousel('trendingCarousel', trendingMovies, 'movie');
+        }
+
+        const popularMovies = await APIService.getPopularMovies();
+        if (popularMovies.length > 0) {
+            renderCarousel('popularCarousel', popularMovies, 'movie');
+        }
+
+        const topAnime = await APIService.getTopAiringAnime();
+        if (topAnime.length > 0) {
+            renderCarousel('animeCarousel', topAnime, 'anime');
+        }
+
+        setupCarouselControls();
+    } catch (error) {
+        console.error('Error initializing home page:', error);
+    }
+}
+
+function updateHeroBanner(movie) {
+    const heroBanner = document.getElementById('heroBanner');
+    const heroTitle = document.getElementById('heroTitle');
+    const heroDescription = document.getElementById('heroDescription');
+
+    let posterUrl = 'linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.8)), ';
+    
+    if (movie.backdrop_path) {
+        posterUrl += `url('${CONFIG.TMDB_IMAGE_BASE_URL}/original${movie.backdrop_path}')`;
+    } else if (movie.poster_path) {
+        posterUrl += `url('${CONFIG.TMDB_IMAGE_BASE_URL}/original${movie.poster_path}')`;
+    } else {
+        posterUrl += "url('https://via.placeholder.com/1920x600?text=Featured+Movie')";
+    }
+
+    heroBanner.style.backgroundImage = posterUrl;
+    heroTitle.textContent = movie.title || movie.name || 'Featured Title';
+    heroDescription.textContent = movie.overview || 'Discover this amazing content now.';
+}
+
+function renderCarousel(carouselId, items, type) {
+    const carousel = document.getElementById(carouselId);
+    carousel.innerHTML = '';
+    items.forEach(item => {
+        carousel.appendChild(UIUtils.createContentCard(item, type));
+    });
+}
+
+function setupCarouselControls() {
+    const carousels = [
+        { prev: '.carousel-section:nth-child(2) .carousel-btn-prev', next: '.carousel-section:nth-child(2) .carousel-btn-next', track: '#trendingCarousel' },
+        { prev: '.carousel-section:nth-child(3) .carousel-btn-prev', next: '.carousel-section:nth-child(3) .carousel-btn-next', track: '#popularCarousel' },
+        { prev: '.carousel-section:nth-child(4) .carousel-btn-prev', next: '.carousel-section:nth-child(4) .carousel-btn-next', track: '#animeCarousel' }
+    ];
+    carousels.forEach(carousel => {
+        const prevBtn = document.querySelector(carousel.prev);
+        const nextBtn = document.querySelector(carousel.next);
+        const track = document.querySelector(carousel.track);
+        if (prevBtn && nextBtn && track) {
+            prevBtn.addEventListener('click', () => track.scrollBy({ left: -300, behavior: 'smooth' }));
+            nextBtn.addEventListener('click', () => track.scrollBy({ left: 300, behavior: 'smooth' }));
+        }
+    });
+}
+</script>
